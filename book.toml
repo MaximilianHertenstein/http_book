@@ -1,0 +1,8 @@
+[book]
+title = "HTTP"
+authors = ["MaximilianHertenstein"]
+language = "de"
+
+[output.html]
+additional-css = ["src/book_theme/code-editor.css", "src/book_theme/mini-browser.css", "src/book_theme/http.css"]
+additional-js = ["src/book_theme/keyboard-guard.js", "src/book_theme/code-editor.js", "src/book_theme/mini-browser.js", "src/book_theme/http.js"]

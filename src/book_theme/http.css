@@ -1,0 +1,13 @@
+/* Gehört zu http.js. */
+
+.client-server {
+    display: block;
+    width: 100%;
+    max-width: 60rem;
+    margin: 1.5rem auto;
+    color: var(--fg);
+}
+
+.schaubild {
+    line-height: 1.25;
+}
