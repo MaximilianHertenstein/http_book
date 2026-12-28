@@ -1,11 +1,12 @@
-// Mini-Browser mit Adresszeile. Diese Datei und mini-browser.css sind in fastapi_book und http_book identisch:
-// Änderungen immer in beide Bücher kopieren. Muss in book.toml nach code-editor.js und vor runner.js bzw. http.js stehen.
+// Mini-Browser mit Adresszeile. Diese Datei und mini-browser.css sind in jinja_book, fastapi_book und http_book identisch:
+// Änderungen immer in alle drei Bücher kopieren. Muss in book.toml nach code-editor.js und vor runner.js bzw. http.js stehen.
 // Es wird nichts über das Netzwerk geschickt: Die Antworten kommen von der Funktion answer, die createBrowser bekommt.
-//   answer({ method, url, text }, onStart) liefert { status, reason, contentType, location, text }.
+//   answer({ method, url, text }, onStart) liefert { status, reason, headers, text }, headers als Liste von [name, wert] mit kleingeschriebenen Namen.
 //   undefined heißt: keine Antwort. Die Meldung eines geworfenen Fehlers erscheint anstelle der Antwort.
 //   Mit onStart(stop) kann answer eine Funktion zum Abbrechen anbieten.
 window.miniBrowser = (() => {
   const { el, codeOf, makeEditable, addPlayButton } = window.codeEditor;
+  const REDIRECTS = [301, 302, 303, 307, 308];
   const MAX_REDIRECTS = 10;
 
   const parseUrl = (text, base) => {
@@ -47,19 +48,21 @@ window.miniBrowser = (() => {
     return { method, version, url: parseUrl(host + path), body, text: `${head}\n\n${body}` };
   };
 
+  const headerOf = ({ headers }, name) => headers.find(([key]) => key === name)?.[1];
+
   // Ab HTTP/2 steht hinter dem Statuscode kein Text mehr.
-  const formatResponse = (version, { status, reason, contentType, text }) => [
+  const formatResponse = (version, { status, reason, headers, text }) => [
     `${version} ${status}${version.startsWith('HTTP/1') ? ` ${reason}` : ''}`,
     `date: ${new Date().toUTCString()}`,
-    ...(contentType ? [`content-type: ${contentType}`] : []),
+    ...headers.map(([name, value]) => `${name}: ${value}`),
     '',
     text,
   ].join('\n');
 
   // Nach 307 und 308 wird die Anfrage unverändert wiederholt, sonst folgt eine GET-Anfrage.
-  const redirect = ({ method, url, body }, { status, location }) => {
-    const target = parseUrl(location, url);
-    return [307, 308].includes(status) ? createRequest(method, target, body) : createRequest('GET', target, '');
+  const redirect = ({ method, url, body }, response) => {
+    const target = parseUrl(headerOf(response, 'location'), url);
+    return [307, 308].includes(response.status) ? createRequest(method, target, body) : createRequest('GET', target, '');
   };
 
   let count = 0;
@@ -67,6 +70,7 @@ window.miniBrowser = (() => {
     let current;
     let busy = false;
     let focusAfterLoad = false;
+    const tab = el('div', { className: 'http-tab', textContent: 'Neuer Tab' });
     const address = el('input', { type: 'text', value: startUrl, spellcheck: false, autocapitalize: 'off', ariaLabel: 'Adresszeile' });
     address.setAttribute('autocorrect', 'off');
     const button = el('button', { type: 'submit', textContent: 'Öffnen' });
@@ -81,7 +85,7 @@ window.miniBrowser = (() => {
     const responseBox = el('section', { className: 'http-box' }, el('strong', { textContent: 'HTTP-Antwort' }), response);
     const messages = el('div', { className: 'http-messages', hidden: true }, requestBox, responseBox);
     messages.setAttribute('role', 'status');
-    const node = el('div', { className: 'http-window' }, bar, frame, messages);
+    const node = el('div', { className: 'http-window' }, tab, bar, frame, messages);
 
     const show = (url, html, focus) => {
       current = url;
@@ -110,7 +114,7 @@ window.miniBrowser = (() => {
       busy = true;
       try {
         let result = await answer(job, setStop);
-        for (let i = 0; result?.location && i < MAX_REDIRECTS; i++) {
+        for (let i = 0; REDIRECTS.includes(result?.status) && headerOf(result, 'location') && i < MAX_REDIRECTS; i++) {
           job = redirect(job, result);
           result = await answer(job, setStop);
         }
@@ -121,7 +125,7 @@ window.miniBrowser = (() => {
         requestBox.hidden = false;
         request.textContent = job.text;
         response.textContent = formatResponse(job.version, result);
-        const isHtml = result.contentType?.startsWith('text/html');
+        const isHtml = headerOf(result, 'content-type')?.startsWith('text/html');
         show(job.url, isHtml ? result.text : el('pre', { textContent: result.text }).outerHTML, true);
         messages.hidden = false;
       } catch (e) {
@@ -153,11 +157,19 @@ window.miniBrowser = (() => {
     frame.addEventListener('load', () => {
       const doc = frame.contentDocument;
       if (!doc) return;
+      // Wie im echten Browser steht im Tab die Adresse, wenn die Seite keinen Titel hat.
+      if (current) tab.textContent = tab.title = doc.title || current.href.replace(/^https?:\/\//, '');
       doc.addEventListener('click', (e) => {
         const link = e.target.closest('a[href]');
         if (!link) return;
         e.preventDefault();
-        visit(link.getAttribute('href'), { base: current });
+        const href = link.getAttribute('href');
+        if (href.startsWith('#')) {
+          const target = href === '#' ? doc.documentElement : doc.getElementById(href.slice(1));
+          if (target) frame.contentWindow.scrollBy(0, target.getBoundingClientRect().top);
+          return;
+        }
+        visit(href, { base: current });
       });
       doc.addEventListener('submit', (e) => {
         e.preventDefault();

@@ -1,4 +1,4 @@
-/* Gehört zu mini-browser.js, identisch in fastapi_book und http_book. */
+/* Gehört zu mini-browser.js, identisch in jinja_book, fastapi_book und http_book. */
 
 pre:has(> .http-page) {
     --block-color: var(--template-color);
@@ -35,12 +35,28 @@ pre:has(> .http-request) {
     }
 }
 
+.http-tab {
+    width: fit-content;
+    max-width: min(24rem, 100% - 1rem);
+    box-sizing: border-box;
+    margin: .5rem .5rem 0;
+    padding: .3rem 1rem;
+    border: 1px solid var(--table-border-color);
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+    background: var(--quote-bg);
+    font: 1.3rem/1.4 sans-serif;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .http-address {
     display: flex;
     gap: .5rem;
     padding: .5rem;
     background: var(--quote-bg);
-    border-bottom: 1px solid var(--table-border-color);
+    border-block: 1px solid var(--table-border-color);
 
     & input {
         flex: 1;
@@ -60,7 +76,7 @@ pre:has(> .http-request) {
 
 /* Bei selbst geschriebenen Anfragen stehen Methode und Adresse schon im Codeblock. */
 .http-response-only {
-    &:not(.http-stoppable) .http-address, & .http-address input, & .http-box:first-child {
+    & .http-tab, &:not(.http-stoppable) .http-address, & .http-address input, & .http-box:first-child {
         display: none;
     }
 }

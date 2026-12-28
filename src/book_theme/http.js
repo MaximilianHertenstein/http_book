@@ -58,7 +58,7 @@
       throw new Error(`Der Server ${request.url.host} wurde nicht gefunden. In diesem Buch gibt es nur: ${Object.keys(servers).join(', ')}.`);
     }
     const [status, text] = findAnswer(routes, request);
-    return { status, reason: reasons[status], contentType: 'text/html; charset=utf-8', text };
+    return { status, reason: reasons[status], headers: [['content-type', 'text/html; charset=utf-8']], text };
   };
 
   const start = () => {
