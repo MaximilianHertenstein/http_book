@@ -13,18 +13,28 @@ Diese hat die folgenden Bestandteile:
 ## Port
 
 Ein Server lauscht auf einem bestimmten **Port** auf eingehende Anfragen.
+Der Port wird in der URL mit einem Doppelpunkt nach dem Servernamen angegeben, z. B. `http://github.com:80/login`.
+
+![Die URL http://github.com:80/login besteht aus dem Protokoll http, dem Server github.com, dem Port 80 und dem Pfad /login.](diagramme/url.svg)
+
 Bei HTTP ist der Standardport `80`, sodass er in der URL weggelassen werden kann.
-In der Entwicklung wird häufig Port `8080` genutzt, z. B. wenn man lokal einen eigenen HTTP-Server startet.
-Der Port wird in der URL mit einem Doppelpunkt nach dem Servernamen angegeben, z. B. `http://localhost:8080/login`.
-
-Öffne die URL und achte darauf, wo ihre Bestandteile in der HTTP-Anfrage stehen.
-
-<div class="http-browser" data-url="http://localhost:8080/login"></div>
+`http://github.com/login` und `http://github.com:80/login` führen also zur selben Ressource.
 
 ## HTTPS
 
 Viele URLs beginnen mit `https`. HTTPS ist die verschlüsselte Variante von HTTP und hat den Standardport `443`.
 Server wie `github.com` leiten Anfragen an `http`-Adressen auf `https` um. Deshalb zeigt der Browser in diesem Buch `https://github.com/login` an, auch wenn du `http://github.com/login` eingibst.
+
+## localhost
+
+Mit dem Servernamen `localhost` ist immer der eigene Rechner gemeint.
+Er wird verwendet, wenn Client und Server auf demselben Rechner laufen, z. B. weil man gerade einen eigenen HTTP-Server entwickelt.
+Dabei wird häufig Port `8080` genutzt. Da das nicht der Standardport ist, muss er in der URL angegeben werden.
+
+Öffne die URL und achte darauf, wo ihre Bestandteile in der HTTP-Anfrage stehen.
+Der Server ist hier im Buch nachgebaut. Du musst also keinen eigenen Server starten.
+
+<div class="http-browser" data-url="http://localhost:8080/login"></div>
 
 ## Relative URLs
 

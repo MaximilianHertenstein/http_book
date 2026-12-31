@@ -69,33 +69,4 @@ Der Browser rendert den HTML-Code korrekt, da er durch das Lesen des Headers `co
 
 Der gesamte Ablauf ist noch einmal im folgenden Schaubild zu sehen.
 
-```text,schaubild
-┌────────────────────────┐      ┌─HTTP REQUEST────────────────┐
-│ BROWSER              X │      │                             │
-├────────────────────────┤      │ GET /login HTTP/2           │
-│ ┌────────────────────┐ │      │ Host: github.com            │
-│ │  github.com/login  │ │      │ Accept: text/html ...       │
-│ └────────────────────┘ │      └─────────────────────────────┘
-│                    ────┼───────────┐
-│                        │           │
-│                        │           │
-└────────────────────────┘           │
-                              ┌──────▼──────┐
-                              │   H T T P   │
-                              │ S E R V E R │
-                              └──────┬──────┘
-┌────────────────────────┐           │
-│ BROWSER              X │           │
-├────────────────────────┤           │
-│                        │           │
-│ Sign in to GitHub      │ ◀─────────┘
-│                        │
-│                        │      ┌─HTTP RESPONSE───────────────┐
-│ ────────────────────── │      │                             │
-│  ....                  │      │ HTTP/2 200                  │
-│                        │      │ ...                         │
-└────────────────────────┘      │ <html lang="en">            │
-                                │ ....                        │
-                                │ <title>Sign in to GitHub    │
-                                └─────────────────────────────┘
-```
+![Der Browser schickt für github.com/login eine HTTP-Anfrage mit GET /login an den HTTP-Server. Der Server schickt eine HTTP-Antwort mit dem Statuscode 200 und HTML-Code zurück. Der Browser zeigt „Sign in to GitHub“ an.](diagramme/http_ablauf.svg)

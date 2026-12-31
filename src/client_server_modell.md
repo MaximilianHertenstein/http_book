@@ -23,6 +23,10 @@ Dieser beantwortet die Anfrage mit dem gewünschten Stundenplan.
 Sie kann dem Server aber auch eine Aufgabe schicken, z. B. sich für diesen Tag krankzumelden.
 Der Server versucht, die Aufgabe zu erledigen, und schickt der Schülerin zurück, ob das geklappt hat.
 
+Im folgenden Diagramm ist der Ablauf von oben nach unten dargestellt.
+
+![Die Untis-App schickt als Client die Anfrage „Stundenplan anzeigen“ an den Server und erhält den Stundenplan. Danach schickt sie die Anfrage „krankmelden“ und erhält die Antwort „hat geklappt“.](diagramme/client_server.svg)
+
 ## Netzwerkprotokolle
 
 Die Kommunikation von Client und Server wird über Protokolle geregelt.

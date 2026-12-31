@@ -19,6 +19,9 @@ await testBook(async ({ open, inPage, until, setCode, clickButton, visit, messag
   await visit('gibtsnicht.de');
   await until(/Der Server gibtsnicht\.de wurde nicht gefunden/, messages);
 
+  await clickButton('code.http-request', 'Anfrage abschicken');
+  await until(/POST \/order[^]*303 See Other[^]*location: \/thanks[^]*GET \/thanks[^]*200 OK/, () => document.querySelector('.http-response-only').textContent);
+
   await open('links.html');
   await loaded('a');
   await click('a');
@@ -37,6 +40,34 @@ await testBook(async ({ open, inPage, until, setCode, clickButton, visit, messag
   await inPage(() => { document.querySelector('.http-window iframe').contentDocument.querySelector('input').value = 'joe@example.com'; });
   await click('button');
   await until(/POST \/signUpForNewsletter[^]*\n\nemail=joe%40example\.com[^]*HTTP\/2 201/, messages);
+
+  // n-ter Browser der Seite
+  const inBrowser = (n, value, button = 'button') => inPage((n, value, button) => {
+    const page = document.querySelectorAll('.http-window iframe')[n].contentDocument;
+    if (value !== null) page.querySelector('input').value = value;
+    page.querySelector(button).click();
+  }, n, value, button);
+  const ready = (n) => until(/true/, (n) => Boolean(document.querySelectorAll('.http-window iframe')[n].contentDocument?.querySelector('button')), n);
+  const text = (n) => [...document.querySelectorAll('.http-window')[n].querySelectorAll('.http-text')].map((e) => e.textContent).join('\n');
+  await ready(1);
+  await inBrowser(1, null, 'button[value=large]');
+  await until(/POST \/order[^]*\n\nsize=large[^]*303 See Other[^]*GET \/thanks/, text, 1);
+  await ready(2);
+  await inBrowser(2, 'ghse');
+  await until(/GET \/search\?q=ghse HTTP\/2/, text, 2);
+
+  // Ungültige Eingaben schickt der Browser nicht ab.
+  await open('input_elemente.html');
+  await ready(2);
+  await inBrowser(2, '');
+  await ready(3);
+  await inBrowser(3, '11');
+  assert.equal(await inPage(text, 2), '');
+  assert.equal(await inPage(text, 3), '');
+  await inBrowser(2, 'joe@example.com');
+  await until(/201/, text, 2);
+  await inBrowser(3, '10');
+  await until(/amount=10[^]*303/, text, 3);
 
   await open('methoden.html');
   await clickButton('code.http-request', 'Anfrage abschicken');

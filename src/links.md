@@ -8,36 +8,7 @@ Link-Elemente haben in HTML die folgende Form:
 
 Der Wert des Attributs `href` ist eine URL. Beim Klicken auf den Link wird eine HTTP-GET-Anfrage an diese Adresse geschickt.
 
-```text,schaubild
-┌────────────────────────┐      ┌─HTTP REQUEST────────────────┐
-│ BROWSER              X │      │                             │
-├────────────────────────┤      │ GET /login HTTP/2           │
-│ ┌────────────────────┐ │      │ Host: github.com            │
-│ │ GitHub-Login       │ │      │ Accept: text/html ...       │
-│ └────────────────────┘ │      └─────────────────────────────┘
-│                    ────┼───────────┐
-│                        │           │
-│                        │           │
-└────────────────────────┘           │
-                              ┌──────▼──────┐
-                              │   H T T P   │
-                              │ S E R V E R │
-                              └──────┬──────┘
-┌────────────────────────┐           │
-│ BROWSER              X │           │
-├────────────────────────┤           │
-│                        │           │
-│ Sign in to GitHub      │ ◀─────────┘
-│                        │
-│                        │      ┌─HTTP RESPONSE───────────────┐
-│ ────────────────────── │      │                             │
-│  ....                  │      │ HTTP/2 200                  │
-│                        │      │ ...                         │
-└────────────────────────┘      │ <html lang="en">            │
-                                │ ....                        │
-                                │ <title>Sign in to GitHub    │
-                                └─────────────────────────────┘
-```
+![Nach dem Klick auf den Link GitHub-Login schickt der Browser eine HTTP-Anfrage mit GET /login an den HTTP-Server. Der Server schickt HTML-Code zurück. Der Browser zeigt „Sign in to GitHub“ an.](diagramme/link.svg)
 
 Klicke im Browser auf den Link. Unter dem Inhalt des Browsers erscheinen dann die Anfrage und die Antwort.
 Wenn der Browser die Antwort erhalten hat, ersetzt er seinen gesamten momentanen Inhalt durch den HTML-Code in der Antwort des HTTP-Servers.

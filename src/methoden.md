@@ -24,37 +24,7 @@ Z. B. würde das Anmelden bei einem Newsletter per `POST`-Anfrage übertragen we
 Bei `POST`-Anfragen können Informationen wie z. B. eine eingegebene E-Mail-Adresse als Schlüssel-Wert-Paar (z. B. `email=joe@example.com`) im Request-Body übertragen werden.
 Der Request-Body steht nach den Headern, getrennt durch eine Leerzeile.
 
-```text,schaubild
-┌────────────────────────┐      ┌─HTTP REQUEST────────────────┐
-│ BROWSER              X │      │                             │
-├────────────────────────┤      │ POST /                      │
-│                        │      │ Host: hypermedia.systems    │
-│ SIGN UP                │      │ ...                         │
-│ ┌────────────────────┐ │      │ email=joe@example.com       │
-│ │ joe@example.com    │ │      └─────────────────────────────┘
-│ └────────────────────┘ │
-│ ┌─────────┐        ────┼───────────┐
-│ │ Sign up │            │           │
-│ └─────────┘            │           │
-└────────────────────────┘           │
-                              ┌──────▼──────┐
-                              │   H T T P   │
-                              │ S E R V E R │
-                              └──────┬──────┘
-┌────────────────────────┐           │
-│ BROWSER              X │           │
-├────────────────────────┤           │
-│                        │           │
-│ THANK YOU FOR SIGNING  ◀───────────┘
-│ UP                     │
-│                        │      ┌─HTTP RESPONSE───────────────┐
-│                        │      │                             │
-│                        │      │ 201 Created                 │
-│                        │      │ ...                         │
-└────────────────────────┘      │ <h1>Thank you for signing   │
-                                │ up</h1>                     │
-                                └─────────────────────────────┘
-```
+![Der Browser schickt eine POST-Anfrage an den HTTP-Server. Im Request-Body steht nach einer Leerzeile email=joe@example.com. Der Server antwortet mit 201 Created und einer Seite, die der Browser anzeigt.](diagramme/post.svg)
 
 Quelle: <https://hypermedia.systems/hypermedia-a-reintroduction/#_form_tags>
 

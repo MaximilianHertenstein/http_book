@@ -4,37 +4,7 @@ Auch mit Formularen können HTTP-Anfragen an einen Server geschickt werden.
 Dabei wird ebenfalls der Browserinhalt durch den HTML-Code in der Antwort des HTTP-Servers ersetzt.
 Die eingegebenen Daten werden mit der Anfrage vom Client zum Server übertragen.
 
-```text,schaubild
-┌────────────────────────┐      ┌─HTTP REQUEST────────────────┐
-│ BROWSER              X │      │                             │
-├────────────────────────┤      │ POST /signUpForNewsletter   │
-│                        │      │ Host: hypermedia.systems    │
-│ SIGN UP                │      │ ...                         │
-│ ┌────────────────────┐ │      │ email=joe@example.com       │
-│ │ joe@example.com    │ │      └─────────────────────────────┘
-│ └────────────────────┘ │
-│ ┌─────────┐        ────┼───────────┐
-│ │ Sign up │            │           │
-│ └─────────┘            │           │
-└────────────────────────┘           │
-                              ┌──────▼──────┐
-                              │   H T T P   │
-                              │ S E R V E R │
-                              └──────┬──────┘
-┌────────────────────────┐           │
-│ BROWSER              X │           │
-├────────────────────────┤           │
-│                        │           │
-│ THANK YOU FOR SIGNING  ◀───────────┘
-│ UP                     │
-│                        │      ┌─HTTP RESPONSE───────────────┐
-│                        │      │                             │
-│                        │      │ 201 Created                 │
-│                        │      │ ...                         │
-└────────────────────────┘      │ <h1>Thank you for signing   │
-                                │ up</h1>                     │
-                                └─────────────────────────────┘
-```
+![Der Browser schickt die Eingabe aus dem Formular mit POST /signUpForNewsletter an den HTTP-Server. Der Server antwortet mit 201 Created und einer Seite, die der Browser anzeigt.](diagramme/formular.svg)
 
 Ein Formular kann folgendermaßen erstellt werden.
 Im Browser darunter kannst du eine E-Mail-Adresse eingeben und das Formular abschicken.
@@ -66,3 +36,32 @@ Dieses hat auch zwei Attribute.
 ## Das button-Element
 
 Weil der `button` sich im Formular befindet und den Typ `submit` hat, kann er verwendet werden, um das Formular abzuschicken.
+Wenn das Attribut `type` nicht angegeben wird, hat ein `button` in einem Formular ebenfalls den Typ `submit`.
+
+## Buttons mit name und value
+
+Auch ein `button` kann die Attribute `name` und `value` haben.
+Beim Versenden des Formulars wird dann der Wert des Buttons mitgeschickt, auf den geklickt wurde.
+
+```html,http-page,localhost:8080
+<form action="/order" method="post">
+    <button name="size" value="small">Small</button>
+    <button name="size" value="large">Large</button>
+</form>
+```
+
+Nach einem Klick auf `Large` steht im Request-Body `size=large`. Daran kann der Server erkennen, auf welchen Button geklickt wurde.
+
+## Formulare mit GET
+
+Wenn ein Formular die Methode `GET` verwendet, werden die eingegebenen Daten als [Query-Parameter](./query_parameter.md) in der URL übertragen.
+
+```html,http-page,www.google.com
+<form action="/search" method="get">
+    <input name="q" value="ghse" />
+    <button>Search</button>
+</form>
+```
+
+Beim Klicken auf den Button wird eine HTTP-GET-Anfrage an `/search?q=ghse` geschickt.
+Bei einer Suche ändert sich am Zustand auf dem Server nichts. Deshalb wird hier `GET` und nicht `POST` verwendet.

@@ -10,7 +10,7 @@
   ${body}
 </html>`;
 
-  // "METHODE Pfad": (Query-Parameter) => [Statuscode, HTML-Code]
+  // "METHODE Pfad": (Query-Parameter) => [Statuscode, HTML-Code] oder bei einer Weiterleitung [303, '', Adresse]
   const thanks = () => [201, '<h1>Thank you for signing up</h1>'];
   const github = {
     'GET /': () => [200, page('GitHub', '<h1>GitHub</h1>\n  <a href="/login">Sign in</a>')],
@@ -34,10 +34,12 @@
     'localhost:8080': {
       'GET /': () => [200, page('Mein Server', '<h1>Mein HTTP-Server</h1>\n  <a href="/login">Login</a>')],
       'GET /login': () => [200, page('Login', '<h1>Login</h1>')],
+      'POST /order': () => [303, '', '/thanks'],
+      'GET /thanks': () => [200, page('Order', '<h1>Thank you for your order</h1>')],
       'GET /fehler': () => { throw new Error('absichtlicher Fehler'); },
     },
   };
-  const reasons = { 200: 'OK', 201: 'Created', 404: 'Not Found', 405: 'Method Not Allowed', 500: 'Internal Server Error' };
+  const reasons = { 200: 'OK', 201: 'Created', 303: 'See Other', 404: 'Not Found', 405: 'Method Not Allowed', 500: 'Internal Server Error' };
 
   const findAnswer = (routes, { method, url }) => {
     const route = routes[`${method} ${url.pathname}`];
@@ -57,8 +59,9 @@
     if (!routes) {
       throw new Error(`Der Server ${request.url.host} wurde nicht gefunden. In diesem Buch gibt es nur: ${Object.keys(servers).join(', ')}.`);
     }
-    const [status, text] = findAnswer(routes, request);
-    return { status, reason: reasons[status], headers: [['content-type', 'text/html; charset=utf-8']], text };
+    const [status, text, location] = findAnswer(routes, request);
+    const headers = [location ? ['location', location] : ['content-type', 'text/html; charset=utf-8']];
+    return { status, reason: reasons[status], headers, text };
   };
 
   const start = () => {
